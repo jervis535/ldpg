@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FX Forecaster: convert now, or wait?</title>
+<meta name="description" content="See where an exchange rate could go, how far to trust the forecast, and whether waiting is likely to pay. Free to start.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e8f0f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1c28" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FX Forecaster: convert now, or wait?">
+<meta property="og:description" content="See where an exchange rate could go, how far to trust the forecast, and whether waiting is likely to pay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2a3b'/%3E%3Cpath d='M7 16 25 8M7 16H25M7 16 25 24' stroke='%23ffc53d' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --paper:#e8f0f2; --paper-2:#dce8ec; --surface:#f7fafb;
+  --ink:#0b2a3b; --muted:#3f5a6a; --line:#b7ccd5;
+  --tide:#17678b; --tide-2:#2b7fa6; --tide-3:#7fb4cc;
+  --signal:#ffc53d; --signal-ink:#0b2a3b;
+  --good:#14735a; --bad:#b4413f; --focus:#0b6bcb;
+  --band-95:rgba(43,127,166,.14); --band-80:rgba(43,127,166,.25); --band-50:rgba(43,127,166,.42);
+  --cta-bg:#0b2a3b; --cta-ink:#e6f0f3;
+  --gutter:clamp(1rem,4vw,2rem);
+  --wrap:1160px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0a1c28; --paper-2:#0f2736; --surface:#0f2735;
+    --ink:#e6f0f3; --muted:#9fb6c3; --line:#26414f;
+    --tide:#6dbbe0; --tide-2:#4fa9cf; --tide-3:#2f7a9b;
+    --good:#4cc9a0; --bad:#ff8a84; --focus:#8cc8ff;
+    --band-95:rgba(79,169,207,.16); --band-80:rgba(79,169,207,.28); --band-50:rgba(79,169,207,.46);
+    --cta-bg:#123a52; --cta-ink:#e6f0f3;
+  }
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:1.0625rem;line-height:1.6;font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ul,ol,dl,dd,figure,table{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:var(--tide);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--signal);color:var(--signal-ink);padding:.6rem 1rem;border-radius:6px;z-index:10;font-weight:600}
+.skip:focus{top:1rem}
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+
+h1,h2,h3{font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4.6vw,3.15rem);line-height:1.05;font-stretch:85%;font-weight:750}
+h3{font-size:1.2rem;line-height:1.25;font-weight:650}
+.lede{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;max-width:46ch}
+.muted{color:var(--muted)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:.8rem 1.35rem;border-radius:999px;border:2px solid transparent;
+  font:inherit;font-weight:650;line-height:1.1;text-decoration:none;cursor:pointer;
+  transition:transform .15s ease,background-color .15s ease;
+}
+.btn--solid{background:var(--signal);color:var(--signal-ink)}
+.btn--solid:hover{transform:translateY(-2px)}
+.btn--line{border-color:var(--ink);color:var(--ink)}
+.btn--line:hover{background:var(--ink);color:var(--paper)}
+.btn--small{padding:.55rem 1rem;font-size:.95rem}
+.linkish{font-weight:600;color:var(--ink)}
+.stores{display:flex;flex-wrap:wrap;gap:.7rem}
+.store{display:inline-flex;align-items:center;gap:.65rem;padding:.55rem 1.05rem .55rem .8rem;border-radius:12px;
+  background:#0b0f12;color:#fff;border:1.5px solid #5b6770;text-decoration:none;font-weight:650;font-size:1.15rem;line-height:1.05;
+  transition:transform .15s ease}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:1.9rem;height:1.9rem;flex:none}
+.store small{display:block;font-size:.68rem;font-weight:500;letter-spacing:.01em;margin-bottom:.12rem}
+.stores--small .store{padding:.35rem .7rem .35rem .55rem;font-size:.9rem;border-radius:9px;gap:.45rem}
+.stores--small .store svg{width:1.3rem;height:1.3rem}
+.stores--small .store small{font-size:.58rem}
+.top__stores{display:none}
+@media (min-width:1100px){.top__stores{display:flex}}
+@media (max-width:1099px){.top__get{display:inline-flex}}
+@media (min-width:1100px){.top__get{display:none}}
+.feats{display:grid;gap:clamp(1.5rem,3vw,2.5rem) clamp(1.5rem,4vw,3.5rem);grid-template-columns:1fr}
+@media (min-width:700px){.feats{grid-template-columns:1fr 1fr}}
+@media (min-width:1050px){.feats{grid-template-columns:repeat(3,1fr)}}
+.feats li{list-style:none;border-top:2px solid var(--ink);padding-top:1rem}
+.feats h3{margin-bottom:.45rem}
+.feats p{margin:0;max-width:38ch}
+.feats .tier{display:inline-block;margin-left:.5rem;font-size:.8rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;background:var(--signal);color:var(--signal-ink);vertical-align:.15em}
+.getapp{margin-top:2rem}
+
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:1.5rem;padding-block:1.1rem}
+.brand{display:inline-flex;align-items:center;gap:.6rem;color:var(--ink);text-decoration:none;font-weight:750;font-size:1.2rem;font-stretch:85%;letter-spacing:-.01em;margin-right:auto}
+.brand svg{width:30px;height:30px;flex:none}
+.nav{display:flex;gap:1.5rem}
+.nav a{color:var(--ink);text-decoration:none;font-weight:550}
+.nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+.top__actions{display:flex;align-items:center;gap:1.1rem}
+@media (max-width:859px){.nav{display:none}.top{gap:1rem}}
+@media (max-width:399px){.brand__name{display:none}.top__actions{gap:.8rem}}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(1rem,3vw,2.5rem) 0;overflow:hidden}
+.hero__grid{display:grid;gap:1.6rem 3rem;align-items:end}
+.hero h1{
+  font-size:clamp(3.4rem,10vw,8rem);line-height:.92;font-weight:800;font-stretch:75%;
+  letter-spacing:-.025em;
+}
+.hero__side{display:grid;gap:1.4rem;justify-items:start;padding-bottom:.6rem}
+.hero__actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.4rem}
+@media (min-width:900px){
+  .hero__grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+
+/* the fan chart: two layers per size, the fan layer opens left to right once */
+.fan{margin:clamp(1.25rem,3.5vw,2.75rem) auto 0;max-width:1600px;position:relative}
+.fan__stack{position:relative;width:100%}
+.fan__stack--wide{aspect-ratio:1400/460}
+.fan__stack--narrow{aspect-ratio:420/380;display:none}
+.fan__stack svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fan__stack--wide .fan__open{--today:55.7%}
+.fan__stack--narrow .fan__open{--today:45.2%}
+.fan__open{clip-path:inset(0 0 0 var(--today));animation:open 2.4s cubic-bezier(.22,.7,.2,1) .5s both}
+@keyframes open{from{clip-path:inset(0 100% 0 var(--today))}to{clip-path:inset(0 0 0 var(--today))}}
+.fan__caption{padding:.6rem var(--gutter) 0;font-size:.875rem;color:var(--muted);max-width:var(--wrap);margin-inline:auto}
+.fan__legend{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g-line{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.g-label,.g-value,.g-note,.g-note-big{paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round}
+.g-grid{stroke:var(--line);stroke-width:1}
+.g-tick{fill:var(--muted);font-size:15px;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.g-today{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 5}
+.g-dot{fill:var(--signal);stroke:var(--ink);stroke-width:2.2}
+.g-b95{fill:var(--band-95)} .g-b80{fill:var(--band-80)} .g-b50{fill:var(--band-50)}
+.g-median{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:7 6;stroke-linecap:round}
+.g-label{fill:var(--muted);font-size:16px}
+.g-value{fill:var(--ink);font-size:30px;font-weight:700;font-stretch:80%}
+.g-note{fill:var(--ink);font-size:22px;font-weight:600}
+.g-note-big{fill:var(--ink);font-size:46px;font-weight:800;font-stretch:75%}
+.fan__stack--narrow .g-tick{font-size:11px;stroke-width:4px}
+.fan__stack--narrow .g-note{font-size:15px}
+.fan__stack--narrow .g-note-big{font-size:34px}
+@media (max-width:760px){
+  .fan__stack--wide{display:none}
+  .fan__stack--narrow{display:block}
+  .fan__legend{position:static!important;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.9rem var(--gutter) 0;max-width:var(--wrap);margin-inline:auto}
+  .fan__legend li{display:grid;font-size:.85rem;color:var(--muted);line-height:1.25}
+  .fan__legend b{font-size:1.35rem;color:var(--ink);font-weight:750;font-stretch:80%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .fan__open{animation:none;clip-path:none}
+  .btn{transition:none}
+}
+
+/* ---------- generic sections ---------- */
+.band{padding-block:clamp(3.5rem,9vw,7rem)}
+.band--alt{background:var(--paper-2)}
+.band__head{display:grid;gap:1rem;margin-bottom:clamp(1.8rem,4vw,3rem);max-width:60ch}
+
+/* ---------- the three answers + sample result ---------- */
+.answers{display:grid;gap:2.5rem 4rem;align-items:start}
+@media (min-width:960px){.answers{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.answers__list{display:grid;gap:1.8rem}
+.answers__list h3{margin-bottom:.35rem}
+.answers__list p{max-width:42ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel__verdict{border-left:6px solid var(--good);padding:1rem 1.25rem;background:color-mix(in srgb,var(--good) 8%,transparent)}
+.panel__verdict b{display:block;font-size:.95rem;color:var(--good);font-weight:750}
+.panel__verdict span{display:block;font-size:1.45rem;line-height:1.2;font-weight:700;font-stretch:88%;margin-top:.1rem}
+.panel__verdict small{display:block;color:var(--muted);margin-top:.25rem;font-size:.9rem}
+.panel__metrics{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line)}
+.panel__metrics div{padding:.9rem 1.25rem;border-bottom:1px solid var(--line)}
+.panel__metrics div:nth-child(odd){border-right:1px solid var(--line)}
+.panel__metrics dt{font-size:.85rem;color:var(--muted);line-height:1.3}
+.panel__metrics dd{font-size:1.6rem;font-weight:700;font-stretch:82%;line-height:1.2;font-variant-numeric:tabular-nums}
+.panel__metrics dd small{font-size:.9rem;font-weight:600;color:var(--good);margin-left:.3rem;font-stretch:100%}
+.panel__table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.panel__table caption{text-align:left;padding:.9rem 1.25rem .4rem;font-weight:650;font-size:.95rem}
+.panel__table th,.panel__table td{padding:.5rem 1.25rem;text-align:right;border-top:1px solid var(--line);font-size:.95rem}
+.panel__table th{text-align:left;font-weight:500}
+.panel__table .neg{color:var(--bad)} .panel__table .pos{color:var(--good)}
+.panel__conf{padding:.9rem 1.25rem 1.1rem;border-top:1px solid var(--line)}
+.panel__conf p{font-size:.9rem;margin-bottom:.45rem}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:48%;background:var(--tide-2)}
+.answers figcaption{font-size:.85rem;color:var(--muted);padding-top:.7rem}
+
+/* ---------- confidence recipe ---------- */
+.recipe{display:grid;gap:1.6rem 0;margin-top:.5rem}
+@media (min-width:820px){.recipe{grid-template-columns:45fr 35fr 20fr;gap:0}}
+.recipe li{padding-right:1.25rem}
+.recipe__bar{height:16px;width:100%;border-radius:4px 0 0 4px;margin-bottom:.9rem;background:var(--tide)}
+.recipe li:nth-child(2) .recipe__bar{background:var(--tide-2);border-radius:0}
+.recipe li:nth-child(3) .recipe__bar{background:var(--tide-3);border-radius:0 4px 4px 0}
+.recipe h3{display:flex;gap:.6rem;align-items:baseline}
+.recipe h3 span{font-weight:500;color:var(--muted);font-size:1rem}
+.recipe p{margin-top:.3rem;font-size:.98rem;color:var(--muted);max-width:30ch}
+@media (max-width:819px){.recipe__bar{width:calc(var(--w)*1%);min-width:3rem;border-radius:4px!important}}
+.honest{margin-top:clamp(1.8rem,4vw,2.6rem);max-width:58ch;font-size:1.15rem;line-height:1.55}
+
+/* ---------- who it is for ---------- */
+.moments{border-top:1px solid var(--line)}
+.moments li{display:grid;gap:.25rem 3rem;padding-block:1.15rem;border-bottom:1px solid var(--line)}
+@media (min-width:760px){.moments li{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:baseline}}
+.moments h3{font-size:1.25rem}
+
+/* ---------- plans ledger ---------- */
+.ledger{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ledger table{border-collapse:collapse;width:100%;min-width:600px}
+.ledger th,.ledger td{padding:.95rem 1.1rem;text-align:left;border-top:1px solid var(--line);vertical-align:middle}
+.ledger thead th,.ledger thead td{border-top:0;vertical-align:bottom}
+.ledger tbody th{font-weight:500;width:34%}
+.ledger tbody th,.ledger thead td{position:sticky;left:0;background:var(--surface)}
+.plan__name{display:block;font-size:1.2rem;font-weight:750;font-stretch:88%}
+.plan__price{display:block;font-size:2.1rem;line-height:1.1;font-weight:800;font-stretch:78%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.plan__price small{font-size:.9rem;font-weight:500;color:var(--muted);font-stretch:100%;letter-spacing:0}
+.plan__tag{display:block;font-size:.9rem;color:var(--muted);font-weight:450}
+.ledger .yes{color:var(--good);font-weight:700}
+.ledger .no{color:var(--muted)}
+.ledger tfoot td{padding-block:1.1rem}
+.ledger-note{margin-top:1rem;font-size:.95rem;color:var(--muted);max-width:62ch}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:760px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
+  padding:1.05rem 0;font-weight:650;font-size:1.1rem;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;font-size:1.5rem;line-height:1;color:var(--tide);flex:none}
+.faq details[open] summary::after{content:"\2013"}
+.faq .faq__a{padding:0 2rem 1.2rem 0;max-width:62ch;color:var(--muted)}
+.faq .faq__a p+p{margin-top:.7rem}
+
+/* ---------- closing call to action ---------- */
+.close{background:var(--cta-bg);color:var(--cta-ink);padding-block:clamp(3.5rem,9vw,6.5rem)}
+.close__grid{display:grid;gap:1.6rem 3rem;align-items:end}
+@media (min-width:860px){.close__grid{grid-template-columns:minmax(0,1.5fr) auto}}
+.close h2{font-size:clamp(2.2rem,6vw,4.4rem);font-stretch:78%;font-weight:800;line-height:.98;max-width:16ch}
+.close p{margin-top:1rem;color:color-mix(in srgb,var(--cta-ink) 78%,transparent);max-width:44ch}
+
+/* ---------- footer ---------- */
+.foot{padding-block:2.2rem 3rem;font-size:.9rem;color:var(--muted)}
+.foot .wrap{display:grid;gap:.8rem;max-width:var(--wrap)}
+.foot p{max-width:78ch}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="FX Forecaster, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b2a3b"/><path d="M7 16 25 8M7 16H25M7 16 25 24" stroke="#ffc53d" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+    <span class="brand__name">FX Forecaster</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#what-you-get">What you get</a>
+    <a href="#features">Features</a>
+    <a href="#confidence">Confidence</a>
+    <a href="#plans">Plans</a>
+    <a href="#faq">Questions</a>
+  </nav>
+  <div class="top__actions">
+<div class="stores stores--small top__stores"><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 1.6 13.4 12 3.6 22.4c-.4-.3-.6-.8-.6-1.4V3c0-.6.2-1.1.6-1.4z"/><path fill="#00f076" d="M3.6 1.6c.5-.3 1.100-.3 1.700 0l11.200 6.400-3.100 4z"/><path fill="#ff3a44" d="M3.6 22.400c.5.300 1.100.300 1.700 0l11.200-6.400-3.100-4z"/><path fill="#ffd500" d="m16.500 8 3.900 2.200c1.100.6 1.100 2.900 0 3.500L16.500 16 13.400 12z"/></svg><span><small>Get it on</small>Google Play</span></a><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small>App Store</span></a></div>
+    <a class="btn btn--solid btn--small top__get" href="#get-app">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <h1 id="hero-h">Convert now, or wait?</h1>
+      <div class="hero__side">
+        <p class="lede">FX Forecaster shows where an exchange rate could go, how far to trust that forecast, and whether waiting is likely to pay.</p>
+        <div class="hero__actions">
+          <div class="stores "><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 1.6 13.4 12 3.6 22.4c-.4-.3-.6-.8-.6-1.4V3c0-.6.2-1.1.6-1.4z"/><path fill="#00f076" d="M3.6 1.6c.5-.3 1.100-.3 1.700 0l11.200 6.400-3.100 4z"/><path fill="#ff3a44" d="M3.6 22.400c.5.300 1.100.300 1.700 0l11.200-6.400-3.100-4z"/><path fill="#ffd500" d="m16.500 8 3.900 2.200c1.100.6 1.100 2.900 0 3.500L16.500 16 13.400 12z"/></svg><span><small>Get it on</small>Google Play</span></a><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small>App Store</span></a></div>
+          <a class="linkish" href="#what-you-get">See a sample result</a>
+        </div>
+      </div>
+    </div>
+
+    <figure class="fan">
+      <div class="fan__stack fan__stack--wide" aria-hidden="true">
+        <svg viewBox="0 0 1400 460" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line class="g-grid" x1="0" x2="1400" y1="338.6" y2="338.6"/><line class="g-grid" x1="0" x2="1400" y1="268.6" y2="268.6"/><line class="g-grid" x1="0" x2="1400" y1="198.6" y2="198.6"/><line class="g-grid" x1="0" x2="1400" y1="128.6" y2="128.6"/><text class="g-tick" x="14" y="331.6">33.0</text><text class="g-tick" x="14" y="261.6">33.5</text><text class="g-tick" x="14" y="191.6">34.0</text><text class="g-tick" x="14" y="121.6">34.5</text><polyline class="g-line" points="0.0,387.1 6.0,375.5 12.1,378.9 18.1,366.7 24.2,342.5 30.2,307.7 36.3,338.5 42.3,321.3 48.4,312.3 54.4,314.1 60.5,333.7 66.5,309.3 72.6,334.0 78.6,323.0 84.7,297.6 90.7,328.9 96.7,334.8 102.8,360.2 108.8,355.5 114.9,326.2 120.9,286.9 127.0,321.8 133.0,333.0 139.1,319.3 145.1,288.5 151.2,280.3 157.2,294.9 163.3,289.1 169.3,289.4 175.3,293.4 181.4,307.8 187.4,300.2 193.5,294.2 199.5,296.0 205.6,300.4 211.6,325.5 217.7,335.0 223.7,311.5 229.8,315.3 235.8,343.3 241.9,317.5 247.9,307.1 254.0,266.0 260.0,264.7 266.0,273.8 272.1,302.3 278.1,276.4 284.2,225.9 290.2,242.2 296.3,255.0 302.3,243.3 308.4,259.7 314.4,265.0 320.5,271.9 326.5,268.2 332.6,246.6 338.6,246.2 344.7,228.0 350.7,236.3 356.7,229.8 362.8,272.3 368.8,300.8 374.9,285.2 380.9,296.8 387.0,285.5 393.0,274.8 399.1,248.8 405.1,232.8 411.2,212.6 417.2,214.8 423.3,228.7 429.3,243.2 435.3,252.9 441.4,275.2 447.4,286.0 453.5,287.8 459.5,282.9 465.6,289.5 471.6,327.3 477.7,328.7 483.7,324.3 489.8,303.2 495.8,291.9 501.9,304.5 507.9,318.6 514.0,279.5 520.0,264.6 526.0,228.5 532.1,186.2 538.1,202.6 544.2,194.9 550.2,185.7 556.3,174.5 562.3,163.6 568.4,159.6 574.4,156.0 580.5,186.3 586.5,189.7 592.6,204.6 598.6,202.1 604.7,211.5 610.7,199.1 616.7,182.8 622.8,176.6 628.8,170.2 634.9,168.3 640.9,177.4 647.0,180.7 653.0,190.6 659.1,182.8 665.1,182.5 671.2,170.9 677.2,197.6 683.3,179.9 689.3,195.2 695.3,209.8 701.4,213.8 707.4,225.0 713.5,219.2 719.5,230.6 725.6,251.9 731.6,268.6 737.7,242.8 743.7,241.9 749.8,265.0 755.8,264.8 761.9,295.5 767.9,260.5 774.0,290.5 780.0,281.2"/><line class="g-today" x1="780" x2="780" y1="78" y2="434"/><circle class="g-dot" cx="780" cy="281.2" r="7"/><text class="g-label" x="764" y="327.2" text-anchor="end">Today</text><text class="g-value" x="764" y="357.2" text-anchor="end">33.41</text></svg>
+        <svg class="fan__open" viewBox="0 0 1400 460" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><polygon class="g-b95" points="780.0,281.2 798.6,247.1 817.1,232.5 835.7,220.9 854.3,211.1 872.9,202.3 891.4,194.2 910.0,186.7 928.6,179.6 947.1,172.9 965.7,166.5 984.3,160.4 1002.9,154.5 1021.4,148.8 1040.0,143.2 1058.6,137.9 1077.1,132.6 1095.7,127.5 1114.3,122.5 1132.9,117.6 1151.4,112.8 1170.0,108.1 1170.0,411.9 1151.4,409.2 1132.9,406.4 1114.3,403.5 1095.7,400.6 1077.1,397.5 1058.6,394.2 1040.0,390.9 1021.4,387.4 1002.9,383.7 984.3,379.8 965.7,375.6 947.1,371.3 928.6,366.6 910.0,361.5 891.4,356.0 872.9,350.0 854.3,343.2 835.7,335.3 817.1,325.8 798.6,313.2 780.0,281.2"/><polygon class="g-b80" points="780.0,281.2 798.6,258.6 817.1,248.8 835.7,240.9 854.3,234.2 872.9,228.2 891.4,222.6 910.0,217.4 928.6,212.5 947.1,207.9 965.7,203.4 984.3,199.1 1002.9,195.0 1021.4,190.9 1040.0,187.0 1058.6,183.2 1077.1,179.5 1095.7,175.9 1114.3,172.4 1132.9,168.9 1151.4,165.5 1170.0,162.1 1170.0,360.7 1151.4,359.2 1132.9,357.7 1114.3,356.1 1095.7,354.4 1077.1,352.7 1058.6,350.9 1040.0,348.9 1021.4,346.9 1002.9,344.8 984.3,342.5 965.7,340.1 947.1,337.5 928.6,334.8 910.0,331.7 891.4,328.4 872.9,324.8 854.3,320.6 835.7,315.7 817.1,309.8 798.6,301.8 780.0,281.2"/><polygon class="g-b50" points="780.0,281.2 798.6,268.9 817.1,263.3 835.7,258.8 854.3,254.8 872.9,251.2 891.4,247.9 910.0,244.7 928.6,241.8 947.1,238.9 965.7,236.1 984.3,233.5 1002.9,230.9 1021.4,228.4 1040.0,225.9 1058.6,223.5 1077.1,221.1 1095.7,218.8 1114.3,216.5 1132.9,214.3 1151.4,212.1 1170.0,209.9 1170.0,314.4 1151.4,314.0 1132.9,313.7 1114.3,313.2 1095.7,312.8 1077.1,312.3 1058.6,311.7 1040.0,311.1 1021.4,310.4 1002.9,309.7 984.3,309.0 965.7,308.1 947.1,307.1 928.6,306.1 910.0,304.9 891.4,303.6 872.9,302.1 854.3,300.3 835.7,298.1 817.1,295.4 798.6,291.6 780.0,281.2"/><polyline class="g-median" points="780.0,281.2 798.6,280.3 817.1,279.4 835.7,278.5 854.3,277.6 872.9,276.7 891.4,275.8 910.0,274.9 928.6,274.0 947.1,273.1 965.7,272.3 984.3,271.4 1002.9,270.5 1021.4,269.6 1040.0,268.7 1058.6,267.8 1077.1,266.9 1095.7,266.0 1114.3,265.1 1132.9,264.2 1151.4,263.3 1170.0,262.5"/><text class="g-label" x="1188" y="117.5">Good case</text><text class="g-value" x="1188" y="145.5">34.45</text><line class="g-grid" x1="1170" x2="1182" y1="135.5" y2="135.5"/><text class="g-label" x="1188" y="244.5">Median</text><text class="g-value" x="1188" y="272.5">33.54</text><line class="g-grid" x1="1170" x2="1182" y1="262.5" y2="262.5"/><text class="g-label" x="1188" y="371.4">Bad case</text><text class="g-value" x="1188" y="399.4">32.64</text><line class="g-grid" x1="1170" x2="1182" y1="389.4" y2="389.4"/><text class="g-note-big" x="806" y="62">60%</text><text class="g-note" x="918" y="40">chance it's higher</text><text class="g-note" x="918" y="64">in a month</text></svg>
+      </div>
+      <div class="fan__stack fan__stack--narrow" aria-hidden="true">
+        <svg viewBox="0 0 420 380" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line class="g-grid" x1="0" x2="420" y1="282.8" y2="282.8"/><line class="g-grid" x1="0" x2="420" y1="227.7" y2="227.7"/><line class="g-grid" x1="0" x2="420" y1="172.7" y2="172.7"/><line class="g-grid" x1="0" x2="420" y1="117.6" y2="117.6"/><text class="g-tick" x="6" y="275.8">33.0</text><text class="g-tick" x="6" y="220.7">33.5</text><text class="g-tick" x="6" y="165.7">34.0</text><text class="g-tick" x="6" y="110.6">34.5</text><polyline class="g-line" points="0.0,196.4 3.2,207.8 6.4,215.4 9.7,233.0 12.9,241.4 16.1,242.9 19.3,239.0 22.5,244.2 25.8,273.9 29.0,275.0 32.2,271.6 35.4,255.0 38.6,246.1 41.9,256.0 45.1,267.1 48.3,236.3 51.5,224.6 54.7,196.2 58.0,162.9 61.2,175.8 64.4,169.8 67.6,162.6 70.8,153.8 74.1,145.2 77.3,142.0 80.5,139.2 83.7,163.1 86.9,165.7 90.2,177.4 93.4,175.5 96.6,182.8 99.8,173.1 103.1,160.2 106.3,155.4 109.5,150.4 112.7,148.9 115.9,156.0 119.2,158.6 122.4,166.4 125.6,160.3 128.8,160.1 132.0,150.9 135.3,171.9 138.5,158.0 141.7,170.0 144.9,181.5 148.1,184.6 151.4,193.5 154.6,188.9 157.8,197.9 161.0,214.6 164.2,227.8 167.5,207.4 170.7,206.8 173.9,224.9 177.1,224.8 180.3,248.9 183.6,221.4 186.8,245.0 190.0,237.6"/><line class="g-today" x1="190" x2="190" y1="84" y2="360"/><circle class="g-dot" cx="190" cy="237.6" r="5.5"/><text class="g-label" x="180" y="267.6" text-anchor="end" style="font-size:12px">Today</text><text class="g-value" x="180" y="289.6" text-anchor="end" style="font-size:22px">33.41</text></svg>
+        <svg class="fan__open" viewBox="0 0 420 380" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><polygon class="g-b95" points="190.0,237.6 200.4,210.9 210.8,199.3 221.1,190.3 231.5,182.5 241.9,175.6 252.3,169.2 262.7,163.3 273.0,157.8 283.4,152.5 293.8,147.5 304.2,142.7 314.6,138.0 325.0,133.5 335.3,129.2 345.7,124.9 356.1,120.8 366.5,116.8 376.9,112.9 387.2,109.0 397.6,105.3 408.0,101.6 408.0,340.4 397.6,338.3 387.2,336.2 376.9,333.9 366.5,331.6 356.1,329.1 345.7,326.6 335.3,323.9 325.0,321.2 314.6,318.3 304.2,315.2 293.8,312.0 283.4,308.5 273.0,304.8 262.7,300.9 252.3,296.5 241.9,291.8 231.5,286.4 221.1,280.3 210.8,272.8 200.4,262.8 190.0,237.6"/><polygon class="g-b80" points="190.0,237.6 200.4,219.9 210.8,212.2 221.1,206.0 231.5,200.7 241.9,196.0 252.3,191.6 262.7,187.5 273.0,183.6 283.4,180.0 293.8,176.5 304.2,173.1 314.6,169.8 325.0,166.7 335.3,163.6 345.7,160.6 356.1,157.7 366.5,154.9 376.9,152.1 387.2,149.3 397.6,146.6 408.0,144.0 408.0,300.2 397.6,299.0 387.2,297.8 376.9,296.6 366.5,295.3 356.1,293.9 345.7,292.5 335.3,291.0 325.0,289.4 314.6,287.7 304.2,285.9 293.8,284.0 283.4,282.0 273.0,279.8 262.7,277.4 252.3,274.8 241.9,271.9 231.5,268.7 221.1,264.8 210.8,260.2 200.4,253.9 190.0,237.6"/><polygon class="g-b50" points="190.0,237.6 200.4,228.0 210.8,223.6 221.1,220.0 231.5,216.9 241.9,214.1 252.3,211.5 262.7,209.0 273.0,206.6 283.4,204.4 293.8,202.2 304.2,200.1 314.6,198.1 325.0,196.1 335.3,194.2 345.7,192.3 356.1,190.4 366.5,188.6 376.9,186.8 387.2,185.0 397.6,183.3 408.0,181.6 408.0,263.8 397.6,263.5 387.2,263.2 376.9,262.9 366.5,262.5 356.1,262.1 345.7,261.7 335.3,261.2 325.0,260.7 314.6,260.1 304.2,259.5 293.8,258.8 283.4,258.1 273.0,257.3 262.7,256.3 252.3,255.3 241.9,254.1 231.5,252.7 221.1,251.0 210.8,248.9 200.4,245.9 190.0,237.6"/><polyline class="g-median" points="190.0,237.6 200.4,236.9 210.8,236.2 221.1,235.5 231.5,234.8 241.9,234.1 252.3,233.4 262.7,232.7 273.0,232.0 283.4,231.3 293.8,230.6 304.2,229.9 314.6,229.2 325.0,228.5 335.3,227.8 345.7,227.1 356.1,226.4 366.5,225.7 376.9,225.0 387.2,224.3 397.6,223.6 408.0,222.9"/><text class="g-note-big" x="202" y="40">60%</text><text class="g-note" x="202" y="58">chance it's higher</text><text class="g-note" x="202" y="75">in a month</text></svg>
+      </div>
+      <ul class="fan__legend" aria-label="Sample forecast for one month ahead">
+        <li><b>34.45</b>Good case</li>
+        <li><b>33.54</b>Median</li>
+        <li><b>32.64</b>Bad case</li>
+      </ul>
+      <figcaption class="fan__caption">Illustration with made-up numbers: US dollars to Thai baht, one month ahead. The shaded bands hold 50%, 80% and 95% of simulated outcomes.</figcaption>
+    </figure>
+  </section>
+
+  <section class="band" id="what-you-get" aria-labelledby="get-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="get-h">One screen, three answers</h2>
+        <p class="lede">Pick two currencies and how long you can wait. You get this.</p>
+      </div>
+      <div class="answers">
+        <div class="answers__list">
+          <div>
+            <h3>How far the rate could move</h3>
+            <p>Thousands of simulated paths, built from that pair's own history, drawn as ranges instead of a single guess.</p>
+          </div>
+          <div>
+            <h3>How much to trust it</h3>
+            <p>A confidence score from 0 to 100, checked against how the same method would have done on past dates.</p>
+          </div>
+          <div>
+            <h3>What waiting is worth</h3>
+            <p>The chance the rate is higher later, the gain you can expect, the downside to plan for, and a plain verdict: convert now, wait, or no clear edge.</p>
+          </div>
+        </div>
+        <figure>
+          <div class="panel">
+            <div class="panel__verdict">
+              <b>Wait</b>
+              <span>Waiting looks slightly favorable</span>
+              <small>USD to THB, deciding within 1 month</small>
+            </div>
+            <dl class="panel__metrics">
+              <div><dt>Rate today</dt><dd>33.41</dd></div>
+              <div><dt>Median in 1 month</dt><dd>33.54<small>+0.4%</small></dd></div>
+              <div><dt>Chance it's higher then</dt><dd>60%</dd></div>
+              <div><dt>Forecast confidence</dt><dd>Moderate</dd></div>
+            </dl>
+            <table class="panel__table">
+              <caption>What 1,000 USD would give you in THB</caption>
+              <tbody>
+                <tr><th scope="row">Bad case</th><td>32,640</td><td class="neg">&minus;2.3%</td></tr>
+                <tr><th scope="row">Median</th><td>33,540</td><td>+0.4%</td></tr>
+                <tr><th scope="row">Good case</th><td>34,450</td><td class="pos">+3.1%</td></tr>
+              </tbody>
+            </table>
+            <div class="panel__conf">
+              <p>Moderate confidence, 48 out of 100</p>
+              <div class="meter" role="presentation"><i></i></div>
+            </div>
+          </div>
+          <figcaption>Sample result with made-up numbers. Bad and good cases are the 5th and 95th percentiles.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="features" aria-labelledby="feat-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="feat-h">Built to help you decide, not to impress you</h2>
+        <p class="lede">Everything in the app serves one question: is waiting likely to pay?</p>
+      </div>
+      <ul class="feats">
+        <li><h3>A range, not a single guess</h3><p>See where the rate could land as a shaded range, with the good case, the middle and the bad case, so you plan for more than one outcome.</p></li>
+        <li><h3>A clear verdict</h3><p>Convert now, wait, or no clear edge. We only say wait when the odds, the expected gain and the confidence all agree.</p></li>
+        <li><h3>A confidence score you can check</h3><p>Past forecasts are replayed against what really happened, so a high score has been earned and a low score is a fair warning.</p></li>
+        <li><h3>Your timeframe, your minimum gain</h3><p>Choose how long you can wait and how much of a gain is worth waiting for. The verdict adjusts to your goal.</p></li>
+        <li><h3>30 major currencies</h3><p>Pick any two from the major currencies and get a forecast built from that pair's own history.</p></li>
+        <li><h3>Settings when you want them <span class="tier">Plus</span></h3><p>Tune the model, open the backtest and see exactly how the confidence score was made.</p></li>
+        <li><h3>Central bank news and headlines <span class="tier">Pro</span></h3><p>Read announcements and recent headlines for both currencies, with links to the source. News never changes the forecast; it is there to inform your own call.</p></li>
+        <li><h3>No ads <span class="tier">Plus, Pro</span></h3><p>Free plans show ads. Any paid plan removes them, so the screen is just your forecast.</p></li>
+        <li><h3>Take the numbers with you <span class="tier">Pro</span></h3><p>Download the forecast as a CSV to use in your own spreadsheet or report.</p></li>
+        <li><h3>Longer forecasts, longer history <span class="tier">Plus, Pro</span></h3><p>Look up to three months ahead, using up to five years of rate history.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band--alt" id="confidence" aria-labelledby="conf-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="conf-h">A confidence score you can check</h2>
+        <p class="lede">We replay the forecast method over past dates, then ask three questions. The answers set the score.</p>
+      </div>
+      <ol class="recipe">
+        <li style="--w:45">
+          <div class="recipe__bar"></div>
+          <h3>Signal <span>45%</span></h3>
+          <p>Is today's forecast lopsided, or close to a coin flip?</p>
+        </li>
+        <li style="--w:35">
+          <div class="recipe__bar"></div>
+          <h3>Track record <span>35%</span></h3>
+          <p>Did past direction calls for this pair beat a coin flip?</p>
+        </li>
+        <li style="--w:20">
+          <div class="recipe__bar"></div>
+          <h3>Calibration <span>20%</span></h3>
+          <p>Did past 80% ranges hold about 80% of what really happened?</p>
+        </li>
+      </ol>
+      <p class="honest">Exchange rates are very hard to predict, so most pairs score Low or Moderate. A low score is useful: it tells you not to lean on the forecast.</p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="who-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="who-h">For anyone moving money between currencies</h2>
+      </div>
+      <ul class="moments">
+        <li><h3>Paid in one currency, spending in another</h3><p class="muted">Convert on payday, or hold for a few days? See the odds first.</p></li>
+        <li><h3>Living or studying abroad</h3><p class="muted">Time the transfer for rent, tuition or savings.</p></li>
+        <li><h3>Paying overseas suppliers</h3><p class="muted">Know the likely range before you commit to an invoice.</p></li>
+        <li><h3>Sending money home</h3><p class="muted">Decide between one transfer now and a few smaller ones.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band--alt" id="plans" aria-labelledby="plans-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="plans-h">Start free. Upgrade for longer forecasts.</h2>
+        <p class="lede">Prices are per month, in US dollars.</p>
+      </div>
+      <div class="ledger" role="region" aria-label="Compare plans" tabindex="0">
+        <table>
+          <caption class="sr-only">What each plan includes</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col"><span class="plan__name">Free</span><span class="plan__price">$0</span><span class="plan__tag">Try it out</span></th>
+              <th scope="col"><span class="plan__name">Plus</span><span class="plan__price">$4.99 <small>a month</small></span><span class="plan__tag">For regular transfers</span></th>
+              <th scope="col"><span class="plan__name">Pro</span><span class="plan__price">$9.99 <small>a month</small></span><span class="plan__tag">For serious timing</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Longest forecast</th><td>2 weeks</td><td>2 months</td><td>3 months</td></tr>
+            <tr><th scope="row">Rate history used</th><td>1 year</td><td>3 years</td><td>5 years</td></tr>
+            <tr><th scope="row">Convert now or wait verdict</th><td class="yes">Included<span class="sr-only">, yes</span></td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Overall confidence score</th><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Confidence breakdown and backtest</th><td class="no">Not included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Adjustable model settings</th><td class="no">Not included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Download forecast as CSV</th><td class="no">Not included</td><td class="no">Not included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">No ads</th><td class="no">Not included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">News from central banks and headlines</th><td class="no">Not included</td><td class="no">Not included</td><td class="yes">Included</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="getapp"><p class="lede">Start free in the app and upgrade any time.</p><div class="stores "><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 1.6 13.4 12 3.6 22.4c-.4-.3-.6-.8-.6-1.4V3c0-.6.2-1.1.6-1.4z"/><path fill="#00f076" d="M3.6 1.6c.5-.3 1.100-.3 1.700 0l11.200 6.400-3.100 4z"/><path fill="#ff3a44" d="M3.6 22.400c.5.300 1.100.300 1.700 0l11.200-6.400-3.100-4z"/><path fill="#ffd500" d="m16.500 8 3.900 2.200c1.100.6 1.100 2.900 0 3.500L16.500 16 13.400 12z"/></svg><span><small>Get it on</small>Google Play</span></a><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small>App Store</span></a></div></div>
+      <p class="ledger-note">Cancel any time. You keep your plan until the end of the month you've paid for. The news never changes the forecast; it is there to help you decide.</p>
+    </div>
+  </section>
+
+  <section class="band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="band__head"><h2 id="faq-h">Questions</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Is this financial advice?</summary>
+          <div class="faq__a"><p>No. FX Forecaster gives you information to help you decide. It doesn't know your situation, and it can be wrong.</p></div>
+        </details>
+        <details>
+          <summary>How accurate are the forecasts?</summary>
+          <div class="faq__a">
+            <p>Exchange rates are very hard to predict, and no model is reliably right. FX Forecaster doesn't claim to know where a rate will go.</p>
+            <p>It simulates possible paths to show a range, then replays the same method over past dates to show how far to trust it.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Where does the data come from?</summary>
+          <div class="faq__a"><p>Daily exchange rates come from Google Finance or the European Central Bank's reference rates. Pro news comes from central bank announcements and the GDELT Project.</p></div>
+        </details>
+        <details>
+          <summary>Does the news change the forecast?</summary>
+          <div class="faq__a"><p>No. News is shown beside the forecast so you can read it yourself. It is never part of the calculation.</p></div>
+        </details>
+        <details>
+          <summary>Which currencies can I use?</summary>
+          <div class="faq__a"><p>About 30 major currencies, including USD, EUR, GBP, JPY, CHF, AUD, CAD, CNY, SGD and THB.</p></div>
+        </details>
+        <details>
+          <summary>Will my bank give me the rate I see here?</summary>
+          <div class="faq__a"><p>Probably not. Banks and transfer services add fees and a spread. Check the final quote before you convert.</p></div>
+        </details>
+        <details>
+          <summary>Can I cancel or delete my account?</summary>
+          <div class="faq__a"><p>Yes, both from inside the app. Cancelling keeps your paid features until the end of the period you've paid for. Deleting your account removes your login and subscription.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="get-app" aria-labelledby="close-h">
+    <div class="wrap close__grid">
+      <div>
+        <h2 id="close-h">See the range before you convert.</h2>
+        <p>Free to start. No card needed to try the forecaster.</p>
+      </div>
+      <div class="stores "><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 1.6 13.4 12 3.6 22.4c-.4-.3-.6-.8-.6-1.4V3c0-.6.2-1.1.6-1.4z"/><path fill="#00f076" d="M3.6 1.6c.5-.3 1.100-.3 1.700 0l11.200 6.400-3.100 4z"/><path fill="#ff3a44" d="M3.6 22.400c.5.300 1.100.300 1.700 0l11.200-6.400-3.100-4z"/><path fill="#ffd500" d="m16.500 8 3.900 2.200c1.100.6 1.100 2.900 0 3.500L16.500 16 13.400 12z"/></svg><span><small>Get it on</small>Google Play</span></a><a class="store" href="https://3qswpza4iytyrrdaldgr6g.streamlit.app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small>App Store</span></a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>FX Forecaster is for information only and is not financial advice. Forecasts are estimates and can be wrong. Rates from banks and transfer services include fees and spreads.</p>
+    <p>Exchange rates from Google Finance and European Central Bank reference data. Headlines from central banks and the <a href="https://www.gdeltproject.org/">GDELT Project</a>.</p>
+    <p>&copy; 2026 FX Forecaster</p>
+  </div>
+</footer>
+</body>
+</html>
